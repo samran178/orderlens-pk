@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>Invoice #{{ order.id }}</title><link rel="stylesheet" href="/static/styles.css" /></head>
+<body class="invoice-body">
+<main class="invoice">
+    <header><div><p class="eyebrow">COD Invoice</p><h1>OrderLens PK</h1><p>Invoice #{{ order.id }}</p></div><button onclick="window.print()">Print Invoice</button></header>
+    <section class="invoice-grid">
+        <div><h3>Customer</h3><p><strong>{{ order.customer_name }}</strong></p><p>{{ order.phone or "No phone" }}</p><p>{{ order.city or "No city" }}</p></div>
+        <div><h3>Delivery Address</h3><p>{{ order.address or "No address provided" }}</p></div>
+    </section>
+    <table><thead><tr><th>Item</th><th>Qty</th><th>COD</th></tr></thead><tbody><tr><td>{{ order.items }}</td><td>{{ order.quantity }}</td><td>Rs {{ "{:,}".format(order.cod_amount) }}</td></tr></tbody></table>
+    <section class="invoice-total"><span>Total payable</span><strong>Rs {{ "{:,}".format(order.cod_amount) }}</strong></section>
+    <p class="muted">Status: {{ order.status }} | Risk: {{ order.risk_label }} | Created: {{ order.created_at }}</p>
+</main>
+</body>
+</html>

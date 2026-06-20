@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Local commerce automation</p>
+        <h1>Turn messy WhatsApp orders into clean delivery records.</h1>
+        <p>Parse customer messages, detect risky COD orders, manage statuses, export CSV files and generate printable invoices.</p>
+        <a class="primary-btn" href="/new">Parse new order</a>
+    </div>
+    <div class="hero-card">
+        <span>Total COD value</span>
+        <strong>Rs {{ "{:,}".format(summary.total_cod) }}</strong>
+        <small>{{ summary.total_orders }} total orders tracked</small>
+    </div>
+</section>
+<section class="stats-grid">
+    <article><span>Total Orders</span><strong>{{ summary.total_orders }}</strong></article>
+    <article><span>Pending</span><strong>{{ summary.pending_orders }}</strong></article>
+    <article><span>Shipped</span><strong>{{ summary.shipped_orders }}</strong></article>
+    <article><span>High Risk</span><strong>{{ summary.high_risk }}</strong></article>
+</section>
+<section class="panel">
+    <div class="panel-header">
+        <div><p class="eyebrow">Recent activity</p><h2>Latest orders</h2></div>
+        <a class="secondary-btn" href="/orders">View all</a>
+    </div>
+    {% if orders %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Customer</th><th>City</th><th>Items</th><th>COD</th><th>Status</th><th>Risk</th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.city or "—" }}</td>
+                    <td>{{ order.items }}</td>
+                    <td>Rs {{ "{:,}".format(order.cod_amount) }}</td>
+                    <td><span class="pill">{{ order.status }}</span></td>
+                    <td><span class="risk risk-{{ order.risk_label|lower }}">{{ order.risk_label }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><h3>No orders yet</h3><p>Start by parsing your first WhatsApp order message.</p><a class="primary-btn" href="/new">Create first order</a></div>
+    {% endif %}
+</section>
+<section class="panel">
+    <p class="eyebrow">Top cities</p>
+    <h2>Delivery demand snapshot</h2>
+    <div class="city-list">
+        {% for row in summary.top_cities %}
+            <div><span>{{ row.city }}</span><strong>{{ row.total }}</strong></div>
+        {% else %}
+            <p class="muted">City trends will appear after orders are added.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

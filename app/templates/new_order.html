@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header"><div><p class="eyebrow">Smart parser</p><h1>New order</h1><p>Paste a customer message from WhatsApp, Instagram DM or Facebook inbox.</p></div></section>
+<section class="two-column">
+    <form class="panel" method="post" action="/parse">
+        <label for="message">Raw order message</label>
+        <textarea id="message" name="message" rows="14" required>{{ sample }}</textarea>
+        <button class="primary-btn full" type="submit">Parse message</button>
+    </form>
+    <div class="panel">
+        <p class="eyebrow">Parser output</p>
+        {% if parsed %}
+        <form method="post" action="/orders/create" class="parsed-form">
+            <div class="input-grid">
+                <label>Customer Name<input name="customer_name" value="{{ parsed.customer_name }}" required /></label>
+                <label>Phone<input name="phone" value="{{ parsed.phone }}" /></label>
+                <label>City<input name="city" value="{{ parsed.city }}" /></label>
+                <label>Quantity<input type="number" name="quantity" value="{{ parsed.quantity }}" min="1" /></label>
+            </div>
+            <label>Address<textarea name="address" rows="3">{{ parsed.address }}</textarea></label>
+            <label>Items<textarea name="items" rows="3" required>{{ parsed.items }}</textarea></label>
+            <label>COD Amount<input type="number" name="cod_amount" value="{{ parsed.cod_amount }}" min="0" /></label>
+            <div class="risk-box risk-{{ parsed.risk_label|lower }}"><strong>{{ parsed.risk_label }} risk</strong><span>Score: {{ parsed.risk_score }}/100</span><small>{{ parsed.notes }}</small></div>
+            <input type="hidden" name="risk_score" value="{{ parsed.risk_score }}" />
+            <input type="hidden" name="risk_label" value="{{ parsed.risk_label }}" />
+            <input type="hidden" name="notes" value="{{ parsed.notes }}" />
+            <button class="primary-btn full" type="submit">Save order</button>
+        </form>
+        {% else %}
+        <div class="empty-state compact"><h3>No parsed data yet</h3><p>Paste a message and click parse to extract customer details.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

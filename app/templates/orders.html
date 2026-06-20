@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header"><div><p class="eyebrow">Order operations</p><h1>Orders</h1><p>Filter, update, invoice and export all parsed customer orders.</p></div><a class="primary-btn" href="/new">New order</a></section>
+<section class="panel">
+    <form class="filters" method="get" action="/orders">
+        <input name="city" placeholder="Filter by city" value="{{ city_filter }}" />
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for value in ["Pending", "Packed", "Shipped", "Delivered", "Cancelled"] %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <button class="secondary-btn" type="submit">Apply filters</button>
+        <a class="secondary-btn" href="/orders">Reset</a>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Phone</th><th>City</th><th>Items</th><th>COD</th><th>Status</th><th>Risk</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.phone or "—" }}</td>
+                <td>{{ order.city or "—" }}</td>
+                <td>{{ order.items }}</td>
+                <td>Rs {{ "{:,}".format(order.cod_amount) }}</td>
+                <td><form method="post" action="/orders/{{ order.id }}/status"><select name="status" onchange="this.form.submit()">{% for value in ["Pending", "Packed", "Shipped", "Delivered", "Cancelled"] %}<option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></form></td>
+                <td><span class="risk risk-{{ order.risk_label|lower }}">{{ order.risk_label }}</span></td>
+                <td class="actions"><a href="/orders/{{ order.id }}/invoice">Invoice</a><form method="post" action="/orders/{{ order.id }}/delete"><button type="submit">Delete</button></form></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9">No orders found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
